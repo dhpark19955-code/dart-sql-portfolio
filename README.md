@@ -88,8 +88,8 @@ flowchart LR
 ```mermaid
 flowchart LR
     R["raw<br/>data/raw/layered (10 파일)"] --> S["staging<br/>stg_fs_line 13,223행"]
-    S -->|"UNPIVOT · 형변환 · 한 연도 = 한 보고서 · 매핑"| C["core<br/>fs_fact 18,059행"]
-    C -->|"PIVOT · 백만원 · 품질 플래그"| M["mart<br/>fin_annual_wide 1,277행"]
+    S -->|"UNPIVOT · 형변환 · 한 연도 = 한 보고서 · 매핑"| C["core<br/>fs_fact 18,981행<br/>(주요계정 18,059 + 전체 재무제표 922)"]
+    C -->|"PIVOT · 백만원 · 품질 플래그"| M["mart<br/>fin_annual_wide 1,286행"]
     D["dim_company 200 · dim_account_map 47<br/>dim_industry 73 · dim_period 4"] --> C
     Q["v_qc_* 뷰 → q10"] -.-> C
 ```
@@ -102,7 +102,6 @@ flowchart LR
 |---|---|---|---|
 | `companies` | 직접 작성 (섹터 분류는 작성자 기준) | 13 | corp_code (PK), stock_code (UQ) |
 | `financials_annual` | DART 다중회사 주요계정 API, 사업보고서 FY2025·FY2022 | 78 (13사 x 6년) | corp_code + fiscal_year + fs_div |
-| `financials_quarter` | DART 주요계정 API, 분기보고서 1Q·반기·3Q 2023~2025 (9건) | 156 (13사 x 12분기, 4분기 39행은 도출) | corp_code + fiscal_year + quarter + fs_div |
 | `financials_quarter` | DART 주요계정 API, 분기보고서 1Q·반기·3Q 2023~2025 (9건) | 156 (13사 x 12분기, 4분기 39행은 도출) | corp_code + fiscal_year + quarter + fs_div |
 | `prices_daily` | yfinance (KOSPI .KS / KOSDAQ .KQ) | 8,760 (12사 x 730일) | stock_code + trade_date |
 | `shares_outstanding` | KRX 상장종목 목록 + 수기 보충 1건 | 13 | stock_code |
@@ -126,11 +125,10 @@ flowchart LR
 | core | `prices_universe` | 종목 x 거래일 1행, `trade_seq` 거래일 순번 | 139,982 | stock_code + trade_date |
 | staging | `stg_filing_details` | 공시 본문 파서 산출 CSV (문자열) | 72 | (없음) |
 | core | `filing_details` | 공시 1건의 핵심 수치: 조달액·용도·이율·만기·발행가·주식수·감자비율·합병비율·상대회사 재무 | 72 | rcept_no |
-| log | `etl_log` | raw 파일 단위 적재 기록 (증분 적재의 기준) | 14 | log_id |
+| log | `etl_log` | raw 파일 단위 적재 기록 (증분 적재의 기준) | 16 | log_id |
 
 ```
 companies 1 ──< financials_annual     (corp_code)
-companies 1 ──< financials_quarter    (corp_code)
 companies 1 ──< financials_quarter    (corp_code)
 companies 1 ──< prices_daily          (stock_code)
 companies 1 ──1 shares_outstanding    (stock_code)
