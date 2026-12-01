@@ -7,10 +7,11 @@ SQL 포트폴리오 프로젝트. 배경과 설계는 `docs/PLAN.md`, 결과 설
 ```bash
 pip install -r requirements.txt
 python scripts/build_db.py        # dart_sector.db 재생성 (기존 DB 삭제 후 빌드)
-python scripts/run_queries.py     # results/*.md 재생성
+python scripts/run_queries.py     # results/*.md + results/query_results.xlsx 재생성
+python scripts/build_criteria_xlsx.py  # docs/SQL_CRITERIA.xlsx 재생성 (dim·sql 을 고쳤을 때)
 ```
 
-SQL을 고쳤으면 `run_queries.py` 를 다시 돌려 `results/` 를 갱신하고, README의 수치가 바뀌면 README도 같이 고친다.
+SQL을 고쳤으면 `run_queries.py` 를 다시 돌려 `results/` 를 갱신하고, README의 수치가 바뀌면 README도 같이 고친다. dim CSV·04·q*.sql 주석을 고쳤으면 `build_criteria_xlsx.py` 도 다시 돌린다 (엑셀은 원본에서 생성되는 사본이라 직접 고치지 않는다).
 
 ## 규칙
 
@@ -86,7 +87,8 @@ powershell -ExecutionPolicy Bypass -File .\publish_github.ps1
 | `scripts/fetch_dart.py` | OpenDART 다중회사 주요계정 → raw CSV (키 필요, 매출액 계정명이 다른 회사는 보충 CSV 필요) |
 | `scripts/fetch_prices.py` | yfinance 일별 주가 + KRX 주식수 → raw CSV |
 | `scripts/build_db.py` | raw CSV → SQLite staging → 정제 테이블 |
-| `scripts/run_queries.py` | `sql/q*.sql` 실행 → `results/*.md` |
+| `scripts/run_queries.py` | `sql/q*.sql` 실행 → `results/*.md` + 전체 실행 시 `results/query_results.xlsx` (쿼리별 시트) |
+| `scripts/build_criteria_xlsx.py` | dim CSV·04·q*.sql 주석·CLAUDE.md 규칙 → `docs/SQL_CRITERIA.xlsx` (기준 찾아보기, 원본 위치 표시) |
 | `sql/01_schema.sql` | 테이블 정의 |
 | `sql/02_load_clean.sql` | UNPIVOT·형변환·PIVOT·중복제거·단위통일 |
 | `sql/03_schema_layered.sql` | 2단계 계층 테이블(dim_*, stg_fs_line, fs_fact, fin_annual_wide, etl_log) |

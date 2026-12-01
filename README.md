@@ -15,6 +15,8 @@
 | 결과물 | 위치 | 내용 |
 |---|---|---|
 | 분석 결과 18건 | [`results/`](results/) | 질문별 md 1개: 질문·기법 주석 + 결과 표 + 실행한 SQL 전문 |
+| 분석 결과 엑셀 | [`results/query_results.xlsx`](results/query_results.xlsx) | 같은 18건을 엑셀 1개로 (쿼리마다 시트 1개 + 목차, 필터·틀고정) |
+| 기준 찾아보기 엑셀 | [`docs/SQL_CRITERIA.xlsx`](docs/SQL_CRITERIA.xlsx) | dim 4개 원문, 표준계정별 원문 계정명 묶음, 변환 규칙, 공시 분류 키워드, 쿼리별 조건, 품질 기준, 작업 규칙. 기준마다 원본 파일 위치 표시 (`scripts/build_criteria_xlsx.py` 가 원본에서 생성) |
 | 공시 본문 파서 | [`scripts/parse_filing_docs.py`](scripts/parse_filing_docs.py), [`data/raw/layered_docs/`](data/raw/layered_docs/) | 주요사항보고서 원문 72건(자금조달·구조변경)에서 조달 금액·이율·발행가·합병비율·상대회사 재무를 라벨 기준으로 추출 → `filing_details` |
 | 계층 파이프라인(2~4단계) | [`sql/03_schema_layered.sql`](sql/03_schema_layered.sql), [`sql/04_load_layered.sql`](sql/04_load_layered.sql), [`data/dim/`](data/dim/) | raw → staging → core → mart 4계층, 보조테이블 4개, 품질점검 뷰, 전체 재무제표 API 대체 경로(account_id 매핑), 공시 이벤트 분류 |
 | 증분 적재 | `python scripts/build_db.py --incremental` | 새 raw 파일만 적재하고 그 파일의 회사만 재계산. 전체 빌드와 체크섬 동일 확인 |
@@ -271,7 +273,8 @@ companies 1 ──< filings               (corp_code)
 ```bash
 pip install -r requirements.txt
 python scripts/build_db.py         # CSV -> dart_sector.db (기존 DB 삭제 후 재생성, 1단계 + 계층 파이프라인)
-python scripts/run_queries.py      # sql/q*.sql 실행 -> results/*.md
+python scripts/run_queries.py      # sql/q*.sql 실행 -> results/*.md + results/query_results.xlsx
+python scripts/build_criteria_xlsx.py  # data/dim·sql·CLAUDE.md -> docs/SQL_CRITERIA.xlsx (기준 찾아보기)
 ```
 
 새 raw 파일을 `data/raw/layered*/` 에 넣은 뒤에는 전체 재빌드 대신 증분 적재로 그 회사만 다시 계산할 수 있습니다.
@@ -335,6 +338,7 @@ dart-sql-portfolio/
 │   ├── SQL_STRUCTURE.md      # SQL 구현 구조 도식
 │   ├── LARGE_SCALE_PLAN.md   # 대형 데이터 SQL 전처리 확장 기획
 │   ├── LARGE_SCALE_DESIGN.xlsx  # 계층별 분류 기준·보조테이블·계정 매핑·품질점검 표
+│   ├── SQL_CRITERIA.xlsx     # 기준 찾아보기: dim·분류·규칙·조건 + 원본 위치 (build_criteria_xlsx.py 가 생성)
 │   ├── ENGINE_PARITY.md      # SQLite vs DuckDB 대조 결과 (run_duckdb.py 가 생성)
 │   └── qc_snapshots/         # 품질점검 1차 결과 보존 (매핑 추가 전)
 ├── requirements.txt / .env.example / .gitignore
@@ -369,14 +373,15 @@ dart-sql-portfolio/
 │   ├── parse_filing_docs.py  # 공시 본문 → 핵심 수치 CSV
 │   ├── build_db.py           # CSV -> SQLite (--incremental 지원)
 │   ├── run_duckdb.py         # 같은 SQL 을 DuckDB 로 빌드해 SQLite 와 대조
-│   └── run_queries.py        # q*.sql -> results/*.md
+│   ├── build_criteria_xlsx.py  # 기준 원본 -> docs/SQL_CRITERIA.xlsx
+│   └── run_queries.py        # q*.sql -> results/*.md + query_results.xlsx
 ├── sql/
 │   ├── 01_schema.sql         # staging / 분석용 테이블
 │   ├── 02_load_clean.sql     # 정제 (UNPIVOT·형변환·중복제거·PIVOT)
 │   ├── 03_schema_layered.sql # 2단계 계층 테이블·보조테이블
 │   ├── 04_load_layered.sql   # 2단계 staging → core → mart, 품질점검 뷰
 │   └── q1 ~ q18 *.sql        # 분석 쿼리 (질문·기법 주석 포함)
-└── results/                  # 쿼리별 결과 표 + SQL
+└── results/                  # 쿼리별 결과 표 + SQL (md 18개 + query_results.xlsx)
 ```
 
 ## 출처
